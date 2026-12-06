@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map</title>
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css">
+  <link rel="stylesheet" href="webmap.css">
+  <link rel="preload" href="lib/arvo/arvo-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <div id="map" aria-label="Map"></div>
+
+  <aside id="panel" class="panel">
+    <header class="panel-head">
+      <h1 id="title">Map</h1>
+      <button id="collapse" class="icon-button" type="button" aria-label="Hide panel" title="Hide panel">&#x2212;</button>
+    </header>
+    <div class="panel-body">
+      <label class="search">
+        <span class="visually-hidden">Search places and roads</span>
+        <input id="search" type="search" placeholder="Search places and roads" autocomplete="off" spellcheck="false">
+      </label>
+      <ul id="results" class="results" hidden></ul>
+      <div class="row">
+        <label for="dimension">World</label>
+        <select id="dimension"></select>
+      </div>
+      <div class="row">
+        <label for="map-type">Map</label>
+        <select id="map-type"></select>
+      </div>
+      <label class="toggle">
+        <input id="show-waypoints" type="checkbox" checked>
+        <span>Waypoints</span>
+      </label>
+      <label class="toggle">
+        <input id="show-roads" type="checkbox">
+        <span>Show all road lines</span>
+      </label>
+      <p id="updated" class="muted"></p>
+    </div>
+  </aside>
+
+  <div id="coords" class="chip" hidden></div>
+  <a id="open-full" class="chip link" target="_blank" rel="noopener" hidden>Open full map &#x2197;</a>
+  <p id="notice" class="notice" hidden></p>
+
+  <script src="lib/leaflet/leaflet.js"></script>
+  <script src="data/map-data.js"></script>
+  <script src="webmap.js"></script>
+</body>
+</html>

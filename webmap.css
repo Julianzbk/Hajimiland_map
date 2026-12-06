@@ -1,0 +1,286 @@
+/* Arvo by Anton Koovit (SIL OFL 1.1, lib/arvo/LICENSE): a geometric slab serif close to the blocky shapes of the
+   Minecraft font. Chinese and other scripts it lacks fall back to the system fonts. */
+@font-face {
+  font-family: "MF Arvo";
+  src: url("lib/arvo/arvo-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "MF Arvo";
+  src: url("lib/arvo/arvo-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #0f1216;
+  --panel: rgba(20, 24, 30, 0.88);
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --text: #e9edf2;
+  --muted: #9aa4b0;
+  --accent: #7cc4ff;
+  --hover: rgba(255, 255, 255, 0.06);
+  --radius: 10px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --map-font: "MF Arvo", Rockwell, Georgia, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+
+.leaflet-container { background: var(--bg); font-family: var(--font); }
+.zoomed-in .mf-tile { image-rendering: pixelated; }
+.mf-tile { width: 512px; height: 512px; display: block; }
+
+.panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 14px;
+}
+
+.panel-head h1 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--map-font);
+  font-size: 16px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 14px 12px;
+  overflow: auto;
+}
+
+.panel.collapsed .panel-body { display: none; }
+
+.icon-button {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.icon-button:hover { background: var(--hover); color: var(--text); }
+
+.search input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.search input:focus { border-color: var(--accent); }
+
+.results {
+  list-style: none;
+  margin: -4px 0 0;
+  padding: 4px 0;
+  max-height: 240px;
+  overflow: auto;
+  border-top: 1px solid var(--panel-border);
+}
+.results li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.results li:hover, .results li.active { background: var(--hover); }
+.results .swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.results .kind { margin-left: auto; color: var(--muted); font-size: 11px; }
+.results .empty { color: var(--muted); cursor: default; }
+
+.row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.row select {
+  flex: 1;
+  padding: 5px 6px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font: inherit;
+}
+.row select option { background: #1b2027; }
+.row > label { width: 38px; flex: none; }
+
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.muted { margin: 0; color: var(--muted); font-size: 12px; }
+
+.chip {
+  position: absolute;
+  z-index: 1000;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#coords { right: 12px; bottom: 12px; }
+#open-full { right: 12px; top: 12px; text-decoration: none; }
+#open-full:hover { color: var(--accent); }
+
+.notice {
+  position: absolute;
+  z-index: 999;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Map labels: white Arvo with a soft dark halo all round, readable on any terrain. */
+.mf-marker { background: none; border: 0; }
+.mf-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  text-align: center;
+  color: #fff;
+  font-family: var(--map-font);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-shadow:
+    -1px -1px 0 rgba(0, 0, 0, 0.75), 1px -1px 0 rgba(0, 0, 0, 0.75),
+    -1px 1px 0 rgba(0, 0, 0, 0.75), 1px 1px 0 rgba(0, 0, 0, 0.75),
+    0 0 3px rgba(0, 0, 0, 0.9);
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+}
+.mf-label .line { display: block; }
+.mf-label .sub { color: #e0e0e0; font-weight: 400; font-size: 0.92em; }
+.mf-label.road { font-weight: 400; }
+.mf-label.selected { color: #ffff55; }
+
+/* JourneyMap-style waypoint: a diamond in the waypoint's colour, the name below it. */
+.mf-waypoint {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--wp, #fff);
+  border: 1.5px solid rgba(0, 0, 0, 0.75);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.mf-waypoint.selected { box-shadow: 0 0 0 2px #ffff55; }
+.mf-label.waypoint { transform: translate(-50%, 7px); }
+
+.mf-shield {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: block;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+  background: #1b2027;
+  color: var(--text);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+.leaflet-popup-content { margin: 10px 14px; font-size: 13px; line-height: 1.4; }
+.leaflet-popup-content .name { font-family: var(--map-font); font-size: 15px; font-weight: 700; }
+.leaflet-popup-content .meta { color: var(--muted); font-size: 12px; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+
+.leaflet-bar a {
+  background: var(--panel);
+  color: var(--text);
+  border-bottom-color: var(--panel-border);
+}
+.leaflet-bar a:hover { background: #262c35; color: var(--text); }
+.leaflet-bar { border: 1px solid var(--panel-border) !important; }
+
+@media (max-width: 600px) {
+  .panel { width: calc(100vw - 24px); }
+  .results { max-height: 30vh; }
+}
+
+.leaflet-popup-content .name .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: 1px;
+}
+.leaflet-popup-content .members {
+  margin: 6px 0 0;
+  padding: 0 0 0 16px;
+  font-size: 12px;
+  columns: 2;
+  column-gap: 16px;
+}
+.leaflet-popup-content .members .more { list-style: none; color: var(--muted); }
+.leaflet-popup-content .sections { margin: 6px 0 0; padding: 0 0 0 16px; font-size: 12px; }
+#map.night { background: #05070a; }
